@@ -1,0 +1,15 @@
+# Render Blueprint: один Python-сервис.
+# Render Dashboard → New → Blueprint → указать этот репозиторий.
+services:
+  - type: web
+    name: matnchi
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: MAX_CHARS
+        value: "20000"

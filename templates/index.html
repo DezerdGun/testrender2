@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Matnchi — разбор текста</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <p class="kicker">FastAPI · Python · Render</p>
+      <h1>Matnchi</h1>
+      <p class="standfirst">
+        Вставь текст — сервис посчитает слова, гапы и абзацы, найдёт частые слова
+        и переведёт узбекский между лотином и кириллицей. Работает и без JavaScript.
+      </p>
+    </header>
+
+    {% if error %}<p class="notice">{{ error }}</p>{% endif %}
+
+    <form method="post" action="/" class="composer">
+      <label for="text">Текст <span class="hint">до {{ "{:,}".format(max_chars).replace(",", " ") }} символов</span></label>
+      <textarea id="text" name="text" rows="9" placeholder="{{ sample }}">{{ text }}</textarea>
+      <div class="controls">
+        <button type="submit">Разобрать</button>
+        {% if result %}<a class="reset" href="/">Очистить</a>{% endif %}
+      </div>
+    </form>
+
+    {% if result %}
+    <section class="results">
+      <div class="metrics">
+        <div class="metric"><b>{{ result.words }}</b><span>слов</span></div>
+        <div class="metric"><b>{{ result.unique_words }}</b><span>уникальных</span></div>
+        <div class="metric"><b>{{ result.sentences }}</b><span>предложений</span></div>
+        <div class="metric"><b>{{ result.paragraphs }}</b><span>абзацев</span></div>
+        <div class="metric"><b>{{ result.characters }}</b><span>символов</span></div>
+        <div class="metric"><b>{{ result.reading_seconds }}с</b><span>на чтение</span></div>
+      </div>
+
+      {% if result.top_words %}
+      <div class="panel">
+        <h2>Частые слова</h2>
+        <ol class="freq">
+          {% set peak = result.top_words[0].count %}
+          {% for item in result.top_words %}
+          <li>
+            <span class="word">{{ item.word }}</span>
+            <span class="bar"><i style="width: {{ (item.count / peak * 100) | round }}%"></i></span>
+            <span class="count">{{ item.count }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+
+      <div class="panel">
+        <h2>
+          Транслитерация
+          <span class="tag">{% if result.script == "latin" %}лотин → кирилл{% elif result.script == "cyrillic" %}кирилл → лотин{% else %}письменность не распознана{% endif %}</span>
+        </h2>
+        <p class="translit">{{ result.transliterated }}</p>
+      </div>
+    </section>
+    {% endif %}
+
+    <footer class="colophon">
+      <code>POST /api/analyze</code> · <code>GET /api/health</code> · <code>GET /docs</code>
+    </footer>
+  </div>
+</body>
+</html>
