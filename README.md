@@ -38,6 +38,9 @@ uvicorn main:app --reload      # http://localhost:8000
 | `GET`  | `/api/health`  | Статус сервиса и аптайм |
 | `GET`  | `/docs`        | Swagger UI |
 
+Запустить можно тремя способами — все три эквивалентны:
+`uvicorn main:app`, `python main.py`, либо через Docker-образ платформы.
+
 ```bash
 curl -X POST http://localhost:8000/api/analyze \
   -H 'Content-Type: application/json' \
@@ -69,6 +72,19 @@ Render прочитает `render.yaml` и создаст сервис сам.
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 | Health Check Path | `/api/health` |
+
+## Деплой на другие PaaS (deployuz и подобные)
+
+Платформы, которые сами генерируют Dockerfile, часто ставят `CMD ["python", "main.py"]`
+и **игнорируют** `startCommand` из blueprint. Поэтому `main.py` умеет запускать себя сам:
+
+```bash
+python main.py           # слушает 0.0.0.0:8000
+PORT=5000 python main.py # или порт из переменной окружения
+```
+
+Порт берётся из `PORT`, по умолчанию 8000 — совпадает с `EXPOSE 8000`,
+который такие платформы прописывают в сгенерированный Dockerfile.
 
 ## Что важно знать
 

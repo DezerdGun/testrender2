@@ -79,3 +79,16 @@ def health() -> dict:
         "uptime": round(time.time() - STARTED_AT),
         "max_chars": MAX_CHARS,
     }
+
+
+if __name__ == "__main__":
+    # Некоторые платформы (deployuz и подобные) генерируют Dockerfile с CMD ["python", "main.py"]
+    # и игнорируют startCommand из blueprint. Без этого блока процесс просто завершался бы,
+    # и health check упирался бы в ECONNREFUSED.
+    import uvicorn
+
+    uvicorn.run(
+        app,
+        host=os.getenv("HOST", "0.0.0.0"),
+        port=int(os.getenv("PORT", "8000")),
+    )
