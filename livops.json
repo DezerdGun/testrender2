@@ -1,0 +1,6 @@
+{
+  "kind": "web",
+  "install": "python -m venv --copies .venv && .venv/bin/pip install --disable-pip-version-check -r requirements.txt",
+  "start": ".venv/bin/python main.py",
+  "healthPath": "/api/health"
+}
